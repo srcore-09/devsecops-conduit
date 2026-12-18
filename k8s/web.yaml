@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: conduit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: conduit-web
+          image: ghcr.io/srcore-09/conduit-web:ce63709fe5bcfbc6b5b9ae4ea2e0c282204d84b0
+          ports:
+            - containerPort: 3000
+          env:
+            - name: REACT_PUBLIC_API_ENDPOINT
+              value: "http://api:8000/api"
+            - name: SESSION_SECRET
+              value: "change-me-session-secret"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: conduit
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 3000
+      targetPort: 3000
